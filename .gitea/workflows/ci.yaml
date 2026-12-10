@@ -1,0 +1,56 @@
+name: Verify Go SDK
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  sdk:
+    runs-on: node-24-debian
+    defaults:
+      run:
+        working-directory: cerunite-sdk-go
+    steps:
+      - name: Install the tools for standards checks and Go race tests
+        shell: sh
+        working-directory: .
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends bash ca-certificates gcc git libc6-dev python3
+      - uses: actions/checkout@v4
+        with:
+          path: cerunite-sdk-go
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: cerunite-sdk-go/go.mod
+          cache-dependency-path: cerunite-sdk-go/go.mod
+      - run: npm ci --prefix .standards && npm run --prefix .standards check
+      - name: Compare with the configured canonical standards
+        env:
+          CERUNITE_STANDARDS_URL: ${{ vars.CERUNITE_STANDARDS_URL }}
+          CERUNITE_STANDARDS_REF: ${{ vars.CERUNITE_STANDARDS_REF }}
+        run: bash .standards/verify-canonical.sh
+      - name: Check out cerunite-sdk-ts
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ gitea.repository_owner }}/cerunite-sdk-ts
+          ref: ${{ vars.CERUNITE_SDK_REF || 'main' }}
+          path: cerunite-sdk-ts
+          token: ${{ secrets.CERUNITE_CI_READ_TOKEN || secrets.GITEA_TOKEN }}
+          persist-credentials: false
+      - name: Check out cerunite-core
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ gitea.repository_owner }}/cerunite-core
+          ref: ${{ vars.CERUNITE_CORE_REF || 'main' }}
+          path: cerunite-core
+          token: ${{ secrets.CERUNITE_CI_READ_TOKEN || secrets.GITEA_TOKEN }}
+          persist-credentials: false
+      - name: Install the TypeScript compiler that reads the contracts
+        working-directory: cerunite-sdk-ts
+        run: npm ci
+      - name: Compare the generated declarations with the contracts, routes and error codes
+        env:
+          CERUNITE_CORE_ROOT: ../cerunite-core
+        run: node tools/generate-api.mjs --check --backend
+      - run: go vet ./...
+      - run: go test -race ./...

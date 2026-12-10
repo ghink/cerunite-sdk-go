@@ -1,0 +1,6 @@
+/api/bindings.go linguist-generated=true
+/api/error_codes.go linguist-generated=true
+/api/models.go linguist-generated=true
+/api/operations.go linguist-generated=true
+/management/routes.go linguist-generated=true
+/contracts/api-fingerprint.json linguist-generated=true
