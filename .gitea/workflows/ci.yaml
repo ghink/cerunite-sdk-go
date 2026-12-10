@@ -2,6 +2,8 @@ name: Verify Go SDK
 on: [push, pull_request]
 permissions:
   contents: read
+env:
+  GOPROXY: https://goproxy.cn,direct
 jobs:
   sdk:
     runs-on: node-24-debian
@@ -19,7 +21,7 @@ jobs:
         with:
           path: cerunite-sdk-go
           persist-credentials: false
-      # cspell:ignore GOTOOLCHAIN dpkg esac mktemp
+      # cspell:ignore GOPROXY GOTOOLCHAIN dpkg esac mktemp
       - name: Install Go from the runner mirror
         shell: sh
         run: |
