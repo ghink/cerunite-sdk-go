@@ -1224,6 +1224,8 @@ type Delivery struct {
 	ID int64 `json:"id"`
 	// Kind 标识通知投递类别
 	Kind string `json:"kind"`
+	// Purpose 区分验证码的实际用途和管理员测试
+	Purpose *string `json:"purpose,omitempty"`
 	// EndpointID 标识通知的投递目的地
 	EndpointID *string `json:"endpoint_id"`
 	// EventID 标识正在通知的事件
@@ -1276,6 +1278,8 @@ type MailTemplate struct {
 	Subject string `json:"subject"`
 	// Body 包含翻译后的电子邮件正文模板
 	Body string `json:"body"`
+	// Html 供支持富文本的邮件客户端显示的可选 HTML 正文
+	Html *string `json:"html,omitempty"`
 }
 
 // String 返回省略字段值的类型描述
