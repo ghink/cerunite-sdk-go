@@ -308,7 +308,7 @@ func (c *Client) exchangeEnvelope(req *http.Request, path string) (*http.Respons
 		return nil, envelope{}, err
 	}
 
-	content, err := readResponse(response.Response)
+	content, err := readResponse(response.Response, jsonResponseLimit(req.Method, path, response.StatusCode))
 	if err != nil {
 		c.observe(path, response, nil)
 		return nil, envelope{}, err
@@ -334,7 +334,7 @@ func (c *Client) Download(ctx context.Context, path string) ([]byte, error) {
 	}
 
 	defer c.observe(path, response, nil)
-	body, err := readResponse(response.Response)
+	body, err := readResponse(response.Response, defaultResponseLimit)
 
 	if err != nil {
 		return nil, err

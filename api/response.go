@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 	"net/http"
+	"strings"
 
 	"git.ghink.net/ghink/cerunite-sdk-go/internal/transport"
 	"git.ghink.net/ghink/cerunite-sdk-go/internal/validation"
@@ -19,10 +20,37 @@ type envelope struct {
 	Data      json.RawMessage `json:"data"`
 }
 
+// defaultResponseLimit 限制普通 API 响应和下载的最大字节数
+const defaultResponseLimit = 8 << 20
+
+// templateResponseLimit 为 4 MiB 的模板配置预留 JSON 转义和外层响应所需的空间
+const templateResponseLimit = (4<<20)*6 + (1 << 20)
+
+// jsonResponseLimit 仅在成功读取或写入含邮件模板的设置时扩大响应上限
+func jsonResponseLimit(method, path string, status int) int {
+	if status < 200 || status >= 300 {
+		return defaultResponseLimit
+	}
+	resource, _, _ := strings.Cut(path, "?")
+	resource = strings.TrimSuffix(resource, "/")
+	switch method {
+	case http.MethodPost:
+		if resource == "/admin/clients" {
+			return templateResponseLimit
+		}
+	case http.MethodGet, http.MethodPatch:
+		id, matched := strings.CutPrefix(resource, "/admin/clients/")
+		if resource == "/admin/settings" || matched && id != "" && !strings.Contains(id, "/") {
+			return templateResponseLimit
+		}
+	}
+	return defaultResponseLimit
+}
+
 // readResponse 读取有限制的响应体并关闭传输流
-func readResponse(response *http.Response) ([]byte, error) {
+func readResponse(response *http.Response, limit int) ([]byte, error) {
 	// 先按上限读取响应体，再把完整内容交给协议解码器
-	body, oversized, err := transport.ReadBody(response, 8<<20)
+	body, oversized, err := transport.ReadBody(response, limit)
 
 	if err != nil {
 		failure := sdkerrors.NewAPIError[ErrorCode](response.StatusCode, 0, sdkerrors.ErrAPITransport.WithContext("api_response").WithCause(err))

@@ -743,7 +743,7 @@ type ApplicationInput struct {
 	// MiniProgram 创建应用程序的加密小程序凭据，包括注册信息
 	MiniProgram *ApplicationInputMiniProgram `json:"mini_program,omitempty"`
 	// Messaging 配置特定应用的投递路由和消息模板
-	Messaging *ApplicationMessaging `json:"messaging,omitempty"`
+	Messaging *ApplicationMessagingInput `json:"messaging,omitempty"`
 	// Name 包含此资源的显示标签
 	Name string `json:"name"`
 	// Kind 选择应用身份验证类别
@@ -1288,6 +1288,22 @@ func (value MailTemplate) String() string { return "api.MailTemplate" }
 // GoString 返回省略字段值的 Go 格式表示
 func (value MailTemplate) GoString() string { return value.String() }
 
+// MailTemplateInput 写入模板时，填写 HTML 即可省略纯文本正文
+type MailTemplateInput struct {
+	// Subject 包含翻译后的电子邮件主题模板
+	Subject string `json:"subject"`
+	// Body 包含翻译后的电子邮件正文模板
+	Body *string `json:"body,omitempty"`
+	// Html 供支持富文本的邮件客户端显示的可选 HTML 正文
+	Html *string `json:"html,omitempty"`
+}
+
+// String 返回省略字段值的类型描述
+func (value MailTemplateInput) String() string { return "api.MailTemplateInput" }
+
+// GoString 返回省略字段值的 Go 格式表示
+func (value MailTemplateInput) GoString() string { return value.String() }
+
 // SMSTemplate 描述了一个已批准的短信模板
 type SMSTemplate struct {
 	// TemplateID 标识已批准的短信提供方模板
@@ -1726,10 +1742,26 @@ func (value ApplicationMessaging) String() string { return "api.ApplicationMessa
 // GoString 返回省略字段值的 Go 格式表示
 func (value ApplicationMessaging) GoString() string { return value.String() }
 
+// ApplicationMessagingInput 创建和更新应用时共用的投递设置
+type ApplicationMessagingInput struct {
+	// SMSTemplates 将消息目的和语言映射到批准的短信模板
+	SMSTemplates map[string]map[string]SMSTemplate `json:"sms_templates"`
+	// Routes 为电子邮件和短信连接器分配应用投递用途
+	Routes MessageRoutes `json:"routes"`
+	// CodeMailTemplates 接受同时或分别提供两种正文的邮件模板
+	CodeMailTemplates map[string]MailTemplateInput `json:"code_mail_templates"`
+}
+
+// String 返回省略字段值的类型描述
+func (value ApplicationMessagingInput) String() string { return "api.ApplicationMessagingInput" }
+
+// GoString 返回省略字段值的 Go 格式表示
+func (value ApplicationMessagingInput) GoString() string { return value.String() }
+
 // ApplicationUpdateInput 仅提供应用设置，同时保留省略的字段
 type ApplicationUpdateInput struct {
 	// Messaging 配置特定应用的投递路由和消息模板
-	Messaging *ApplicationMessaging `json:"messaging,omitempty"`
+	Messaging *ApplicationMessagingInput `json:"messaging,omitempty"`
 	// Name 包含此资源的显示标签
 	Name *string `json:"name,omitempty"`
 	// Kind 选择应用身份验证类别

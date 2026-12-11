@@ -3552,8 +3552,6 @@ type PatchAdminSettingsBody struct {
 	SMSTemplates *map[string]map[string]SMSTemplate `json:"sms_templates,omitempty"`
 	// DefaultLocale 选择默认接口和消息语言
 	DefaultLocale *string `json:"default_locale,omitempty"`
-	// CodeMailTemplates 将语言映射到翻译后的验证电子邮件模板
-	CodeMailTemplates *map[string]MailTemplate `json:"code_mail_templates,omitempty"`
 	// BrandNameI18n 将语言标签映射到已翻译的实例名称
 	BrandNameI18n *map[string]string `json:"brand_name_i18n,omitempty"`
 	// BrandTaglineI18n 将语言标签映射到已翻译的实例标签行
@@ -3608,6 +3606,8 @@ type PatchAdminSettingsBody struct {
 	TermsURL *string `json:"terms_url,omitempty"`
 	// PrivacyURL 查找隐私政策
 	PrivacyURL *string `json:"privacy_url,omitempty"`
+	// CodeMailTemplates 保存仅含 HTML 或带自定义纯文本的邮件模板
+	CodeMailTemplates *map[string]MailTemplateInput `json:"code_mail_templates,omitempty"`
 	// ExpectedRevision 提供最后一次观察到的设置修订，用于并发变更检测
 	ExpectedRevision int64 `json:"expected_revision"`
 }
