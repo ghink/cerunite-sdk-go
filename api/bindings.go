@@ -3540,6 +3540,8 @@ type PatchAdminSettingsResponse = InstanceSettings
 type PatchAdminSettingsBody struct {
 	// MessageRoutes 为连接器分配用于投递的联络人用途
 	MessageRoutes *MessageRoutes `json:"message_routes,omitempty"`
+	// MessagePriority 为未指定发送方的投递用途分别排列邮件和短信连接器
+	MessagePriority *MessagePriority `json:"message_priority,omitempty"`
 	// ClientIDMetadataEnabled 通过 HTTPS 客户端元数据实现应用发现
 	ClientIDMetadataEnabled *bool `json:"client_id_metadata_enabled,omitempty"`
 	// DeviceAuthorizationEnabled 启用设备授权流程
@@ -3584,6 +3586,8 @@ type PatchAdminSettingsBody struct {
 	BlockedEmailDomains *[]string `json:"blocked_email_domains,omitempty"`
 	// Registration 控制新账号注册是否可用
 	Registration *bool `json:"registration,omitempty"`
+	// LoginPreference 有可用验证码渠道时，决定登录页首先显示的表单
+	LoginPreference *string `json:"login_preference,omitempty"`
 	// AccountSessionMinutes 设置新生成的账号浏览器会话的时长（单位：分钟）
 	AccountSessionMinutes *int64 `json:"account_session_minutes,omitempty"`
 	// AdminSessionMinutes 设置新颁发的管理员浏览器会话的寿命（以分钟为单位）

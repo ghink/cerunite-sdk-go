@@ -174,6 +174,8 @@ type PublicConfig struct {
 	PasswordMinLength int64 `json:"password_min_length"`
 	// Registration 控制新账号注册是否可用
 	Registration bool `json:"registration"`
+	// LoginPreference 有可用验证码渠道时，决定登录页首先显示的表单
+	LoginPreference string `json:"login_preference"`
 	// EmailEnabled 报告电子邮件身份验证是否可用
 	EmailEnabled bool `json:"email_enabled"`
 	// SMSEnabled 报告是否支持短信认证
@@ -1318,6 +1320,8 @@ type InstanceSettings struct {
 	Revision int64 `json:"revision"`
 	// MessageRoutes 为连接器分配用于投递的联络人用途
 	MessageRoutes MessageRoutes `json:"message_routes"`
+	// MessagePriority 为未指定发送方的投递用途分别排列邮件和短信连接器
+	MessagePriority MessagePriority `json:"message_priority"`
 	// ClientIDMetadataEnabled 通过 HTTPS 客户端元数据实现应用发现
 	ClientIDMetadataEnabled bool `json:"client_id_metadata_enabled"`
 	// DeviceAuthorizationEnabled 启用设备授权流程
@@ -1362,6 +1366,8 @@ type InstanceSettings struct {
 	BlockedEmailDomains []string `json:"blocked_email_domains"`
 	// Registration 控制新账号注册是否可用
 	Registration bool `json:"registration"`
+	// LoginPreference 有可用验证码渠道时，决定登录页首先显示的表单
+	LoginPreference string `json:"login_preference"`
 	// AccountSessionMinutes 设置新生成的账号浏览器会话的时长（单位：分钟）
 	AccountSessionMinutes int64 `json:"account_session_minutes"`
 	// AdminSessionMinutes 设置新颁发的管理员浏览器会话的寿命（以分钟为单位）
@@ -1639,6 +1645,36 @@ func (value MessageDeliveryAvailability) String() string { return "api.MessageDe
 
 // GoString 返回省略字段值的 Go 格式表示
 func (value MessageDeliveryAvailability) GoString() string { return value.String() }
+
+// MessagePriority 按投递的优先顺序列出各渠道的连接器
+type MessagePriority struct {
+	// Email 邮件发送方按优先顺序排列
+	Email []string `json:"email"`
+	// SMS 短信发送方按优先顺序排列
+	SMS []string `json:"sms"`
+}
+
+// String 返回省略字段值的类型描述
+func (value MessagePriority) String() string { return "api.MessagePriority" }
+
+// GoString 返回省略字段值的 Go 格式表示
+func (value MessagePriority) GoString() string { return value.String() }
+
+// MarshalJSON 将未设置的必填集合编码为空集合
+func (value MessagePriority) MarshalJSON() ([]byte, error) {
+	type plain MessagePriority
+	encoded := plain(value)
+
+	if encoded.Email == nil {
+		encoded.Email = []string{}
+	}
+
+	if encoded.SMS == nil {
+		encoded.SMS = []string{}
+	}
+
+	return json.Marshal(encoded)
+}
 
 // MessageRoutes 为投递目的分配电子邮件和短信连接器
 type MessageRoutes struct {
