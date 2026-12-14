@@ -8,7 +8,7 @@ var ErrRateLimited = newFault("request rate limited")
 // RateLimitError 具有有限的重试延迟，并且原始协议失败
 type RateLimitError struct {
 	// RetryAfter 在再次尝试之前限制延迟
-	RetryAfter time.Duration
+	RetryAfter time.Duration `json:"retry_after"`
 	cause      error
 }
 

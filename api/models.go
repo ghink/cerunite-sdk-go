@@ -662,8 +662,8 @@ func (value PasskeyJSON) GoString() string { return value.String() }
 
 // PasskeyChallenge 描述服务器返回的 WebAuthn 质询信息
 type PasskeyChallenge struct {
-	// PublicKey 包含 WebAuthn 公钥质询选项
-	PublicKey PasskeyJSON `json:"publicKey"`
+	// PublicKey 保存浏览器直接读取的 WebAuthn 选项，内部字段采用协议规定的名称
+	PublicKey PasskeyJSON `json:"public_key"`
 	// ChallengeID 标识需要完成的验证质询
 	ChallengeID string `json:"challenge_id"`
 }

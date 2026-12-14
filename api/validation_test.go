@@ -37,7 +37,12 @@ func TestConfigurationFieldError(t *testing.T) {
 		t.Fatal("configuration failure lost its schema metadata or SDK category")
 	}
 
-	raw, _ := json.Marshal(failure)
+	raw, errJSON := json.Marshal(failure)
+	var fields map[string]json.RawMessage
+	if errJSON != nil || json.Unmarshal(raw, &fields) != nil || string(fields["error_key"]) != `"field_validation"` ||
+		string(fields["status"]) != "400" || fields["validation"] == nil || fields["retry_after"] == nil || fields["error_code"] == nil {
+		t.Fatal("the SDK error lost its JSON field names")
+	}
 
 	if strings.Contains(string(raw), "private-rejected-value") || strings.Contains(err.Error(), "private-rejected-value") {
 		t.Fatal("configuration failure retained private response text")

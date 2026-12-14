@@ -5,19 +5,19 @@ import "time"
 // APIError 在浏览器 API 出现失败时，带有有限响应时间的元数据
 type APIError[FailureCode ~string] struct {
 	// ErrorKey 包含服务器建议的恢复操作
-	ErrorKey string
+	ErrorKey string `json:"error_key"`
 	// ErrorCode 包含故障的稳定标识符
-	ErrorCode FailureCode
+	ErrorCode FailureCode `json:"error_code"`
 	// Status 包含响应 HTTP 状态
-	Status int
+	Status int `json:"status"`
 	// Code 包含 JSON 信封状态
-	Code int
+	Code int `json:"code"`
 	// PublicMessage 包含服务器为拒绝操作发布的本地化限制消息
 	PublicMessage string `json:"-"`
 	// RetryAfter 携带有界服务器重试延迟
-	RetryAfter time.Duration
+	RetryAfter time.Duration `json:"retry_after"`
 	// Validation 标识被拒绝的配置字段及其可选的边界
-	Validation *FieldValidation
+	Validation *FieldValidation `json:"validation"`
 	category   *ContextError
 }
 
@@ -52,7 +52,7 @@ func (e *APIError[FailureCode]) GoString() string { return e.Error() }
 // PersonalError 包含被拒绝的个人 API 请求的清理后的状态信息
 type PersonalError struct {
 	// Status 包含被拒绝的 HTTP 状态
-	Status int
+	Status int `json:"status"`
 }
 
 // Error 返回稳定的 SDK 失败类别
@@ -64,11 +64,11 @@ func (e *PersonalError) Unwrap() error { return ErrPersonalRejected }
 // ManagementError 包含被拒绝的管理 API 请求的清理后的状态信息
 type ManagementError struct {
 	// Status 包含被拒绝的响应状态码
-	Status int
+	Status int `json:"status"`
 	// Code 包含被拒绝的令牌或撤销请求的受限 OAuth 错误代码
-	Code string
+	Code string `json:"code"`
 	// Validation 标识被拒绝的配置字段
-	Validation *FieldValidation
+	Validation *FieldValidation `json:"validation"`
 }
 
 // Error 返回稳定的 SDK 失败类别
@@ -80,11 +80,11 @@ func (e *ManagementError) Unwrap() error { return ErrManagementRejected }
 // OAuthError 包含经过清理的签发方拒绝信息
 type OAuthError struct {
 	// Code 包含允许的自助授权拒绝代码
-	Code string
+	Code string `json:"code"`
 	// Status 包含签发方 HTTP 状态
-	Status int
+	Status int `json:"status"`
 	// Source 确定拒绝消息的接收位置
-	Source string
+	Source string `json:"source"`
 }
 
 // Error 返回稳定的 SDK 失败类别
@@ -96,11 +96,11 @@ func (e *OAuthError) Unwrap() error { return ErrOAuthRejected }
 // NativeError 包含经过清理的本地身份协议拒绝处理
 type NativeError struct {
 	// Status 记录签发方的 HTTP 状态
-	Status int
+	Status int `json:"status"`
 	// Code 记录验证后的响应代码或信封无效时的 HTTP 状态
-	Code int
+	Code int `json:"code"`
 	// ErrorKey 按已识别的错误键选择原生登录恢复操作，省略签发方的消息原文
-	ErrorKey string
+	ErrorKey string `json:"error_key"`
 }
 
 // Error 返回稳定的原生拒绝类别
@@ -121,7 +121,7 @@ var ErrIssuerMetadataRejected = newFault("issuer metadata rejected")
 // IssuerMetadataError 保存发现文档或 JWKS 请求被拒绝时的 HTTP 状态码
 type IssuerMetadataError struct {
 	// Status 记录签发方的 HTTP 状态
-	Status int
+	Status int `json:"status"`
 }
 
 // Error 返回稳定的元数据拒绝类别

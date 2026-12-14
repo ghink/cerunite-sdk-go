@@ -50,9 +50,9 @@ func (e *Fault) WithResourceID(id string) *ContextError {
 // ContextError 在消息中不暴露其原因，同时携带结构化的上下文
 type ContextError struct {
 	// Operation 标识失败的操作
-	Operation string
+	Operation string `json:"operation"`
 	// ResourceID 标识受影响的资源
-	ResourceID string
+	ResourceID string `json:"resource_id"`
 	fault      *Fault
 	cause      error
 }
